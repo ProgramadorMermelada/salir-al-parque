@@ -1,0 +1,15 @@
+VIDEOS PROPIOS (opcional)
+
+La pagina ya trae videos de muestra (Wikimedia Commons). Para usar TUS videos de paseos:
+
+1. Guarda aqui tus videos en formato MP4 (H.264), cortos y livianos (idealmente < 5 MB cada uno):
+      videos/paseo-1.mp4
+      videos/paseo-2.mp4
+      videos/paseo-3.mp4
+
+2. Abre index.html y busca la linea comentada de cada video:
+      <!-- <source src="videos/paseo-1.mp4" type="video/mp4"> -->
+   Quita los signos de comentario (<!--  y  -->) para que quede:
+      <source src="videos/paseo-1.mp4" type="video/mp4">
+
+3. git add . && git commit -m "videos propios" && git push
