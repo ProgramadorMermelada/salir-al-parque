@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SALIR AL PARQUE — Club Canino, Caminatas & Diversión</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tipografías Editoriales & Técnicas: Fraunces, Space Mono, Plus Jakarta Sans & Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Leaflet CSS para Mapa Real Interactivo de Bogotá con Rutas -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F2EA',
+            paperDark: '#EAE3D5',
+            ink: '#181815',
+            forest: '#1F6E43',
+            stampRed: '#E05A3A',
+            folderYellow: '#F2B705',
+            darkroom: '#121210'
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            mono: ['Space Mono', 'monospace'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            hand: ['Caveat', 'cursive']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F2EA;
+      color: #181815;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Textura de grano de película 35mm */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.032;
+      background-image: radial-gradient(#181815 0.75px, transparent 0.75px);
+      background-size: 6px 6px;
+    }
+
+    /* Botones con sombra dura editorial */
+    .btn-ink {
+      border: 1px solid #181815;
+      box-shadow: 4px 4px 0px #181815;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+    }
+    .btn-ink:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #181815;
+    }
+    .btn-ink:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #181815;
+    }
+
+    /* Marco Polaroid */
+    .polaroid-frame {
+      position: relative;
+      background-color: #FCF9F2;
+      border: 1px solid #181815;
+      padding: 12px 12px 18px 12px;
+      box-shadow: 6px 8px 0px rgba(24, 24, 21, 0.16);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+    }
+    .polaroid-frame:hover {
+      transform: rotate(0deg) scale(1.03);
+      box-shadow: 10px 14px 0px rgba(31, 110, 67, 0.24);
+      z-index: 30;
+    }
+
+    /* Cinta adhesiva traslúcida */
+    .masking-tape {
+      position: absolute;
+      width: 68px;
+      height: 20px;
+      background-color: rgba(242, 183, 5, 0.55);
+      border-left: 1px dashed rgba(24, 24, 21, 0.25);
+      border-right: 1px dashed rgba(24, 24, 21, 0.25);
+      z-index: 20;
+    }
+
+    /* Sello circular rotatorio */
+    @keyframes spinSeal {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-seal {
+      animation: spinSeal 28s linear infinite;
+    }
+
+    /* Ticket perforado */
+    .perforated-ticket {
+      background-color: #FCF9F2;
+      border: 1px solid #181815;
+      background-image: radial-gradient(circle at 0 50%, #EAE3D5 8px, transparent 9px),
+                        radial-gradient(circle at 100% 50%, #EAE3D5 8px, transparent 9px);
+    }
+
+    /* Animación de revelado químico */
+    @keyframes developChemical {
+      0% { filter: brightness(2.4) contrast(0.3) sepia(0.8); opacity: 0.25; }
+      100% { filter: brightness(1) contrast(1) sepia(0); opacity: 1; }
+    }
+    .develop-photo {
+      animation: developChemical 1.1s ease-out forwards;
+    }
+
+    /* Lupa en Mesa de Luz */
+    .lightbox-zoomed {
+      transform: scale(1.65);
+      cursor: zoom-out !important;
+    }
+
+    /* Impacto de sello de tinta */
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(-22deg); opacity: 0; }
+      70% { transform: scale(0.95) rotate(-11deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+    }
+    .stamp-impact {
+      animation: stampSlam 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Revelado suave al hacer scroll */
+    .reveal-editorial {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-editorial.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Ajustes estéticos para el mapa Leaflet real */
+    .leaflet-container {
+      font-family: 'Space Mono', monospace !important;
+      z-index: 10;
+    }
+    .dog-pack-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-folderYellow selection:text-ink">
+
+  <!-- Capa sutil de grano analógico 35mm -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- ==================== 1. CABECERA TIPO BOLETÍN EDITORIAL ==================== -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm border-b border-ink">
+    <!-- Cintillo superior técnico -->
+    <div class="border-b border-ink/20 px-4 sm:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider bg-folderYellow/20">
+      <div class="flex items-center gap-3">
+        <span class="font-bold text-forest">🐾 CLUB DE SALIDAS & CAMINATAS</span>
+        <span class="hidden sm:inline text-ink/40">|</span>
+        <span class="hidden sm:inline">DIVERSIÓN SEGURA AL AIRE LIBRE • EST. 1998</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 text-forest font-bold">
+          <span class="w-2 h-2 rounded-full bg-forest animate-pulse"></span>
+          <span id="live-bogota-header">BOGOTÁ <span id="bogota-clock-header">09:30 AM</span> • <span id="bogota-temp-header">16°C</span> (<span id="bogota-weather-header">PARQUE EL VIRREY</span>)</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Barra Principal -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <a href="#inicio" data-cursor="[HOLA 🐾]" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 bg-forest text-paper border border-ink flex items-center justify-center font-serif font-bold text-xl group-hover:bg-stampRed transition-colors">
+          SP
+        </div>
+        <div>
+          <span class="font-serif font-extrabold text-xl sm:text-2xl tracking-tight uppercase block leading-none">Salir al Parque</span>
+          <span class="font-mono text-[10px] tracking-[0.18em] uppercase text-ink/70 block mt-0.5">Club Canino • Caminatas & Diversión</span>
+        </div>
+      </a>
+
+      <!-- Navegación Desktop -->
+      <nav class="hidden lg:flex items-center gap-7 font-mono text-xs uppercase tracking-widest">
+        <a href="#bitacora" data-cursor="[VER RUTA]" class="hover:text-stampRed transition-colors py-1 border-b border-transparent hover:border-stampRed">01. Ruta en Vivo</a>
+        <a href="#videos-parque" data-cursor="[REEL 16MM]" class="hover:text-stampRed transition-colors py-1 border-b border-transparent hover:border-stampRed">02. Videos del Parque</a>
+        <a href="#expedientes" data-cursor="[FOTOS 35MM]" class="hover:text-stampRed transition-colors py-1 border-b border-transparent hover:border-stampRed">03. Álbum</a>
+        <a href="#tarifas" data-cursor="[TU TICKET]" class="hover:text-stampRed transition-colors py-1 border-b border-transparent hover:border-stampRed">04. Ticket</a>
+        <a href="#credencial" data-cursor="[UNIRSE]" class="hover:text-stampRed transition-colors py-1 border-b border-transparent hover:border-stampRed">05. Socio</a>
+      </nav>
+
+      <!-- CTA + Menú Móvil -->
+      <div class="flex items-center gap-3">
+        <a href="#credencial" data-cursor="[¡VAMOS!]" class="btn-ink bg-folderYellow text-ink font-mono text-xs font-bold uppercase tracking-wider px-4 py-2.5">
+          Agendar Salida
+        </a>
+        <button id="mobile-nav-toggle" aria-label="Abrir índice" class="lg:hidden border border-ink bg-paperDark px-3 py-2 font-mono text-xs font-bold">
+          MENÚ
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Móvil -->
+    <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-ink bg-paperDark px-6 py-5 space-y-3 font-mono text-xs uppercase tracking-widest">
+      <a href="#bitacora" class="block py-2 border-b border-ink/20 mobile-nav-link">01. Ruta de Salida en Vivo</a>
+      <a href="#videos-parque" class="block py-2 border-b border-ink/20 mobile-nav-link">02. Videos Reales en el Parque (16mm)</a>
+      <a href="#expedientes" class="block py-2 border-b border-ink/20 mobile-nav-link">03. Álbum del Club (35mm)</a>
+      <a href="#tarifas" class="block py-2 border-b border-ink/20 mobile-nav-link">04. Planes & Ticket</a>
+      <a href="#credencial" class="block py-2 text-stampRed font-bold mobile-nav-link">05. Hazte Socio del Club →</a>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO ASIMÉTRICO CON FONDO DE PARQUE SOLEADO ==================== -->
+  <section id="inicio" class="relative z-0 border-b border-ink overflow-hidden">
+    <!-- Fotografía de fondo de parque soleado con césped verde y parallax suave -->
+    <div id="hero-park-bg" class="absolute inset-0 z-0 will-change-transform">
+      <img 
+        src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1920&q=85" 
+        onerror="this.src='https://placehold.co/1920x1080/1F6E43/F6F2EA?text=PARQUE+SOLEADO'"
+        alt="Prado de césped verde y árboles soleados en el parque" 
+        class="w-full h-[115%] -top-[7%] relative object-cover object-center"
+      />
+      <!-- Velo cálido suave para que se aprecie el césped verde y se lea perfecto el texto -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#F6F2EA]/94 via-[#F6F2EA]/76 to-[#F6F2EA]/25"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#F6F2EA]/65 via-transparent to-transparent"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-12 pb-20 lg:pt-20 lg:pb-28 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        
+        <!-- Columna Editorial Izquierda (7 cols) -->
+        <div class="lg:col-span-7 space-y-7">
+          <div class="inline-flex items-center gap-2.5 border border-ink bg-[#FCF9F2]/95 backdrop-blur-sm px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider font-bold shadow-[3px_3px_0px_#181815]">
+            <span class="w-2 h-2 bg-forest inline-block rounded-full"></span>
+            <span>¡Hora de Salir al Parque! • Grupos Alegres de Máx. 3 Amigos</span>
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-[4.35rem] font-bold leading-[1.04] tracking-tight text-ink drop-shadow-[0_1px_0_rgba(255,255,255,0.6)]">
+            Salir al parque es su <span class="italic font-normal text-forest underline decoration-folderYellow decoration-4 underline-offset-8">mejor aventura</span>: caminata, juego y pura diversión.
+          </h1>
+
+          <p class="text-base sm:text-lg text-ink max-w-2xl leading-relaxed font-medium bg-[#FCF9F2]/75 backdrop-blur-xs p-3.5 border-l-4 border-forest">
+            Nada de paseos aburridos con diez correas enredadas. En <strong>Salir al Parque</strong> cada salida es una caminata llena de exploración, juegos en el césped, socialización con amigos compatibles y fotos reales reveladas para ti al volver a casa.
+          </p>
+
+          <!-- Botones Editoriales -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#credencial" data-cursor="[¡A JUGAR!]" class="btn-ink bg-forest text-paper font-mono text-xs sm:text-sm font-bold uppercase tracking-wider px-6 py-4 inline-flex items-center gap-3">
+              <span>Reservar Primera Salida</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+            <a href="#bitacora" data-cursor="[VER RUTA]" class="btn-ink bg-[#FCF9F2] text-ink font-mono text-xs sm:text-sm font-bold uppercase tracking-wider px-6 py-4 inline-flex items-center gap-3">
+              <i class="fa-solid fa-compass text-stampRed"></i>
+              <span>Seguir Caminata en Vivo</span>
+            </a>
+          </div>
+
+          <!-- Datos de Archivo en Pie de Hero -->
+          <div class="grid grid-cols-3 gap-4 pt-5 pb-4 px-5 border border-ink bg-[#FCF9F2]/95 backdrop-blur-sm max-w-xl font-mono shadow-[4px_4px_0px_#181815]">
+            <div>
+              <span class="text-[11px] uppercase text-ink/65 block">GRUPOS PEQUEÑOS</span>
+              <span class="text-xl sm:text-2xl font-bold text-ink">1 : 3 AMIGOS</span>
+            </div>
+            <div>
+              <span class="text-[11px] uppercase text-ink/65 block">RECUERDOS REALES</span>
+              <span class="text-xl sm:text-2xl font-bold text-forest">FOTOS 35MM</span>
+            </div>
+            <div>
+              <span class="text-[11px] uppercase text-ink/65 block">DIVERSIÓN SEGURA</span>
+              <span class="text-xl sm:text-2xl font-bold text-stampRed">100% GPS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Composición Polaroid Asimétrica + Sello Rotatorio (5 cols) -->
+        <div class="lg:col-span-5 relative flex items-center justify-center py-6">
+          
+          <!-- Sello Circular Rotatorio SVG -->
+          <div class="absolute -top-4 -left-2 sm:left-2 z-30 w-28 h-28 sm:w-32 sm:h-32 pointer-events-none">
+            <svg viewBox="0 0 140 140" class="w-full h-full spin-seal">
+              <defs>
+                <path id="sealCircle" d="M 70, 70 m -52, 0 a 52,52 0 1,1 104,0 a 52,52 0 1,1 -104,0" />
+              </defs>
+              <circle cx="70" cy="70" r="65" fill="#F6F2EA" stroke="#181815" stroke-width="1.5" />
+              <circle cx="70" cy="70" r="40" fill="none" stroke="#1F6E43" stroke-width="1.2" stroke-dasharray="3 3" />
+              <text fill="#181815" font-family="Space Mono, monospace" font-size="9.3" font-weight="bold" letter-spacing="2.1">
+                <textPath href="#sealCircle" startOffset="0%">SALIR AL PARQUE • CAMINATA & DIVERSIÓN •</textPath>
+              </text>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center text-stampRed font-serif font-bold text-xl">
+              🐾
+            </div>
+          </div>
+
+          <!-- Polaroid 1 (Principal inclinada a la izquierda) -->
+          <div onclick="openLightboxByIndex(0)" data-cursor="[VER FOTO]" class="polaroid-frame w-64 sm:w-72 -rotate-3 cursor-pointer z-10">
+            <div class="masking-tape -top-3 left-1/2 -translate-x-1/2 -rotate-2"></div>
+            <div class="aspect-[4/4.5] overflow-hidden border border-ink/20 bg-paperDark">
+              <img 
+                src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=85" 
+                onerror="this.src='https://placehold.co/600x680/1F6E43/F6F2EA?text=SIMON+EN+EL+PARQUE'"
+                alt="Golden Retriever sonriendo en el parque" 
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="pt-3 flex items-baseline justify-between">
+              <p class="font-hand text-2xl font-bold text-ink leading-none">¡Simón feliz en el prado!</p>
+              <span class="font-mono text-[10px] text-forest font-bold">08:42 AM</span>
+            </div>
+          </div>
+
+          <!-- Polaroid 2 (Superpuesta inclinada a la derecha) -->
+          <div onclick="openLightboxByIndex(1)" data-cursor="[VER FOTO]" class="polaroid-frame w-52 sm:w-60 rotate-6 -ml-12 sm:-ml-14 mt-28 sm:mt-36 cursor-pointer z-20">
+            <div class="masking-tape -top-3 right-6 rotate-6"></div>
+            <div class="aspect-square overflow-hidden border border-ink/20 bg-paperDark">
+              <img 
+                src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=85" 
+                onerror="this.src='https://placehold.co/600x600/E05A3A/F6F2EA?text=TOBY+Y+LOLA'"
+                alt="Dos perros corriendo felices juntos en el césped" 
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="pt-2.5 flex items-baseline justify-between">
+              <p class="font-hand text-xl font-bold text-ink leading-none">Toby & Lola jugando</p>
+              <span class="font-mono text-[10px] text-stampRed font-bold">35MM</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL QUE SE DESLIZA POR ENCIMA DEL PARQUE ==================== -->
+  <main class="relative z-10 -mt-6 rounded-t-2xl bg-paper shadow-[0_-14px_35px_rgba(24,24,21,0.22)] border-t border-ink">
+
+    <!-- ==================== 3. BITÁCORA DE CAMPO TOPOGRÁFICA EN VIVO ==================== -->
+    <section id="bitacora" class="border-b border-ink py-16 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+
+        <!-- Cabecera de Sección -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-10 border-b border-ink mb-10 reveal-editorial">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-stampRed font-bold block mb-2">01 // RUTA DE SALIDA EN VIVO</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-ink">Sigue la Caminata en el Parque</h2>
+          </div>
+          <p class="text-sm text-ink/80 max-w-md">
+            Mira en tiempo real cómo recorremos cada sendero, paramos a hidratarnos y tomamos fotos instantáneas de su diversión.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+          <!-- Cuaderno Topográfico Interactivo (7 cols) -->
+          <div class="lg:col-span-7 border border-ink bg-[#FCF9F2] p-4 sm:p-6 shadow-[6px_6px_0px_#181815] reveal-editorial">
+            
+            <!-- Barra superior de cuaderno -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-ink/25 font-mono text-xs">
+              <div class="flex items-center gap-2">
+                <span id="patrol-status-dot" class="w-2.5 h-2.5 rounded-full bg-folderYellow"></span>
+                <span id="patrol-status-text" class="font-bold uppercase">LISTOS EN PUNTO DE PARTIDA</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span>TIEMPO: <strong id="topo-timer">00:00</strong></span>
+                <span class="hidden sm:inline text-ink/50">|</span>
+                <span class="text-forest font-bold" id="route-distance-badge">META: 1.85 KM</span>
+              </div>
+            </div>
+
+            <!-- Selector de Ruta Real en Bogotá -->
+            <div class="mb-4">
+              <label class="font-mono text-[10px] uppercase tracking-wider text-ink/70 font-bold block mb-2">
+                ELIGE LA RUTA REAL DE PASEO EN BOGOTÁ (ORIGEN → DESTINO):
+              </label>
+              <div class="grid sm:grid-cols-3 gap-2 font-mono text-[11px]">
+                <button type="button" class="route-preset-btn border border-ink bg-forest text-paper p-2.5 text-left transition-all" data-route="virrey-93">
+                  <span class="block text-[9px] opacity-80">RUTA 01 • 1.85 KM</span>
+                  <strong class="block leading-tight mt-0.5">El Virrey → Parque 93</strong>
+                </button>
+                <button type="button" class="route-preset-btn border border-ink bg-paper hover:bg-paperDark text-ink p-2.5 text-left transition-all" data-route="virrey-circuito">
+                  <span class="block text-[9px] text-stampRed font-bold">RUTA 02 • 2.40 KM</span>
+                  <strong class="block leading-tight mt-0.5">Circuito Parque El Virrey</strong>
+                </button>
+                <button type="button" class="route-preset-btn border border-ink bg-paper hover:bg-paperDark text-ink p-2.5 text-left transition-all" data-route="simon-bolivar">
+                  <span class="block text-[9px] text-forest font-bold">RUTA 03 • 3.10 KM</span>
+                  <strong class="block leading-tight mt-0.5">Simón Bolívar → Lago</strong>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mapa Real Interactivo de Bogotá con Trazado de Ruta y Simulación -->
+            <div class="relative border border-ink bg-[#EAE4D5] overflow-hidden aspect-[16/10]">
+              <div id="bogota-real-map" class="w-full h-full"></div>
+
+              <!-- Selector de Capa de Mapa Real (Callejero Esri / Satélite Esri sin bloqueos) -->
+              <div class="absolute top-3 right-3 z-[400] flex gap-1 bg-[#FCF9F2]/95 border border-ink p-1 font-mono text-[10px] shadow-[2px_2px_0px_#181815]">
+                <button type="button" id="btn-map-streets" onclick="switchBogotaMapLayer('streets')" class="bg-ink text-paper px-2 py-0.5 font-bold uppercase">Calles</button>
+                <button type="button" id="btn-map-esri" onclick="switchBogotaMapLayer('esri')" class="bg-paper text-ink px-2 py-0.5 font-bold uppercase hover:bg-paperDark">Satélite</button>
+              </div>
+
+              <!-- Barra flotante inferior con clima real de Bogotá y progreso en km -->
+              <div class="absolute bottom-3 left-3 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 bg-[#FCF9F2]/95 backdrop-blur-sm border border-ink px-3 py-2 font-mono text-[11px] shadow-[3px_3px_0px_#181815]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-forest animate-ping"></span>
+                  <span><strong id="route-endpoints-label">El Virrey → Parque 93</strong> • <span id="bogota-temp-map">16°C Bogotá</span></span>
+                </div>
+                <a id="gmaps-directions-link" href="https://www.google.com/maps/dir/?api=1&origin=4.6768,-74.0548&destination=4.6767,-74.0483&travelmode=walking" target="_blank" rel="noopener noreferrer" class="text-stampRed font-bold underline hover:text-forest">
+                  Ver ruta en Google Maps ↗
+                </a>
+              </div>
+            </div>
+
+            <!-- Barra de progreso del recorrido -->
+            <div class="mt-4">
+              <div class="flex justify-between font-mono text-[10px] uppercase mb-1">
+                <span id="route-progress-label">Progreso de caminata: 0%</span>
+                <span id="route-km-live" class="font-bold text-forest">0.00 / 1.85 km recorridos</span>
+              </div>
+              <div class="w-full h-2.5 border border-ink bg-paper overflow-hidden">
+                <div id="route-progress-bar" class="h-full bg-stampRed transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Controles de Campo -->
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-5">
+              <div class="flex flex-wrap gap-3">
+                <button type="button" id="btn-toggle-patrol" data-cursor="[¡SALIR!]" class="btn-ink bg-forest text-paper font-mono text-xs font-bold uppercase tracking-wider px-5 py-3 flex items-center gap-2">
+                  <i id="patrol-btn-icon" class="fa-solid fa-play"></i>
+                  <span id="patrol-btn-label">Iniciar Paseo</span>
+                </button>
+
+                <button type="button" id="btn-snap-camera" data-cursor="[¡FOTO!]" class="btn-ink bg-folderYellow text-ink font-mono text-xs font-bold uppercase tracking-wider px-5 py-3 flex items-center gap-2">
+                  <i class="fa-solid fa-camera-retro"></i>
+                  <span>Tomar Foto del Paseo</span>
+                </button>
+              </div>
+
+              <span class="font-mono text-[11px] text-ink/65">CARRETE LIBRE: <strong id="film-frames-left">12 FOTOS</strong></span>
+            </div>
+          </div>
+
+          <!-- Panel Derecho: Diario del Paseador + Cuarto Oscuro Instantáneo (5 cols) -->
+          <div class="lg:col-span-5 space-y-6 reveal-editorial">
+            
+            <!-- Tarjeta de Diario en Vivo -->
+            <div class="border border-ink bg-[#FCF9F2] p-5 shadow-[6px_6px_0px_#181815]">
+              <div class="flex items-center justify-between border-b border-ink pb-2.5 mb-4 font-mono text-xs">
+                <span class="font-bold uppercase">DIARIO DEL PASEADOR</span>
+                <span class="text-forest font-bold">GUÍA: MATEO V. 🐾</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-3 font-mono text-center mb-4">
+                <div class="border border-ink/30 bg-paper p-2.5">
+                  <span class="text-[10px] text-ink/60 block">RECORRIDO</span>
+                  <strong id="tele-dist" class="text-lg text-ink">0.00 km</strong>
+                </div>
+                <div class="border border-ink/30 bg-paper p-2.5">
+                  <span class="text-[10px] text-ink/60 block">CALORÍAS / HIDRAT.</span>
+                  <strong id="tele-calories" class="text-lg text-forest">0 kcal</strong>
+                </div>
+                <div class="border border-ink/30 bg-paper p-2.5">
+                  <span class="text-[10px] text-ink/60 block">RITMO</span>
+                  <strong id="tele-bpm" class="text-lg text-stampRed">LISTOS</strong>
+                </div>
+              </div>
+
+              <!-- Anotación de campo actual -->
+              <div class="border-t border-dashed border-ink/40 pt-3 font-mono text-xs">
+                <span class="text-[10px] uppercase text-ink/55 block mb-1">MENSAJE DEL PASEADOR PARA TI:</span>
+                <p id="field-log-note" class="text-ink leading-relaxed">
+                  "¡Listos en el Parque El Virrey (Cra 15 con Calle 88)! Arnés doble verificado, agüita fresca en la mochila y listos para caminar hacia el Parque de la 93."
+                </p>
+              </div>
+            </div>
+
+            <!-- Bandeja de Revelado Instantáneo 35mm -->
+            <div class="border border-ink bg-darkroom text-paper p-5 shadow-[6px_6px_0px_#1F6E43]">
+              <div class="flex items-center justify-between border-b border-paper/20 pb-2.5 mb-4 font-mono text-xs">
+                <span class="text-folderYellow font-bold uppercase flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-stampRed animate-ping"></span>
+                  CÁMARA DEL PASEO (35MM)
+                </span>
+                <span id="snap-counter-badge" class="text-paper/65">FOTO #01</span>
+              </div>
+
+              <div id="instant-develop-slot" class="flex flex-col sm:flex-row items-center gap-4">
+                <div class="w-full sm:w-44 shrink-0 bg-[#FCF9F2] p-2 pb-6 border border-paper/30">
+                  <div class="aspect-square overflow-hidden bg-black">
+                    <img 
+                      id="developed-photo-img"
+                      src="https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=500&q=80" 
+                      onerror="this.src='https://placehold.co/400x400/1F6E43/F6F2EA?text=35MM+ROLL'"
+                      alt="Instantánea de campo" 
+                      class="w-full h-full object-cover"
+                    />
+                  </div>
+                  <p id="developed-photo-hand" class="font-hand text-ink text-lg font-bold mt-1.5 leading-none text-center">¡Listos para la caminata!</p>
+                </div>
+                <div class="font-mono text-xs space-y-2 text-paper/85">
+                  <span class="inline-block bg-stampRed text-paper text-[10px] font-bold px-2 py-0.5">KODAK GOLD 400</span>
+                  <p id="developed-photo-meta" class="leading-relaxed">
+                    Haz clic en <strong>"Tomar Foto del Paseo"</strong> para revelar al instante una postal real de cómo se divierten en el parque.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3B. REEL DE VIDEOS REALES EN EL PARQUE (16MM) ==================== -->
+    <section id="videos-parque" class="border-b border-ink bg-darkroom text-paper py-16 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-paper/20 mb-12 reveal-editorial">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-folderYellow font-bold block mb-2">02 // REEL DE CAMPO 16MM • VIDEOS REALES</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-paper">Así Se Viven Nuestras Salidas al Parque</h2>
+          </div>
+          <p class="text-sm text-paper/80 max-w-md">
+            Videos reales grabados en nuestras caminatas matutinas y tardes de juego en el césped. Cero jaulas, cero prisas: pura alegría al aire libre.
+          </p>
+        </div>
+
+        <!-- Cuadrícula Cinematográfica de Videos Reales de Perritos en el Parque -->
+        <div class="grid md:grid-cols-3 gap-8 reveal-editorial">
+
+          <!-- Clip 1: Video real de perritos corriendo en el prado -->
+          <article class="border border-paper/30 bg-[#181815] p-4 shadow-[6px_6px_0px_#1F6E43] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] text-folderYellow mb-2.5">
+                <span>CLIP #01 • PARQUE EL VIRREY</span>
+                <span>08:45 AM • S16 100D</span>
+              </div>
+              <div class="relative aspect-[4/3] bg-black border-4 border-black rounded-sm overflow-hidden group">
+                <video
+                  id="reel-video-0"
+                  src="https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3c/Dogs_playing_in_the_park.webm/Dogs_playing_in_the_park.webm.480p.vp9.webm"
+                  poster="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=900&q=85"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  preload="auto"
+                  class="w-full h-full object-cover"
+                ></video>
+                <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/65 via-transparent to-black/20"></div>
+                <div class="absolute top-2.5 left-2.5 bg-stampRed text-paper font-mono text-[10px] font-bold px-2 py-0.5 flex items-center gap-1.5">
+                  <span id="reel-dot-0" class="w-1.5 h-1.5 rounded-full bg-paper animate-ping"></span>
+                  <span>● REC PARQUE</span>
+                </div>
+                <div id="reel-tc-0" class="absolute bottom-2.5 left-2.5 bg-black/80 text-folderYellow font-mono text-[10px] font-bold px-2 py-0.5 border border-paper/20">
+                  00:15:32:04
+                </div>
+                <button type="button" onclick="toggleRealVideoReel(0, this)" class="absolute bottom-2.5 right-2.5 bg-paper text-ink border border-ink font-mono text-[10px] font-bold px-2.5 py-1 hover:bg-folderYellow">
+                  PAUSAR ❚❚
+                </button>
+              </div>
+              <h3 class="font-serif text-xl font-bold text-paper mt-4">Carreras Libres en el Césped</h3>
+              <p class="text-xs text-paper/75 mt-1.5 leading-relaxed">
+                Sesiones de juego supervisado con correa larga de 5 metros para que corran seguros sobre el pasto fresco.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-paper/15 flex justify-between font-mono text-[10px] text-paper/60">
+              <span>RUTA: EL VIRREY → 93</span>
+              <span class="text-folderYellow">ENERGÍA AL 100%</span>
+            </div>
+          </article>
+
+          <!-- Clip 2: Video real de perrito jugando en el pasto -->
+          <article class="border border-paper/30 bg-[#181815] p-4 shadow-[6px_6px_0px_#E05A3A] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] text-folderYellow mb-2.5">
+                <span>CLIP #02 • PRADO CHICÓ NORTE</span>
+                <span>10:20 AM • S16 100D</span>
+              </div>
+              <div class="relative aspect-[4/3] bg-black border-4 border-black rounded-sm overflow-hidden group">
+                <video
+                  id="reel-video-1"
+                  src="https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b5/Golden_Retriever_playing_in_grass.webm/Golden_Retriever_playing_in_grass.webm.480p.vp9.webm"
+                  poster="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=900&q=85"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  preload="auto"
+                  class="w-full h-full object-cover"
+                ></video>
+                <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/65 via-transparent to-black/20"></div>
+                <div class="absolute top-2.5 left-2.5 bg-forest text-paper font-mono text-[10px] font-bold px-2 py-0.5 flex items-center gap-1.5">
+                  <span id="reel-dot-1" class="w-1.5 h-1.5 rounded-full bg-folderYellow animate-ping"></span>
+                  <span>● JUEGO ACTIVO</span>
+                </div>
+                <div id="reel-tc-1" class="absolute bottom-2.5 left-2.5 bg-black/80 text-folderYellow font-mono text-[10px] font-bold px-2 py-0.5 border border-paper/20">
+                  00:18:10:12
+                </div>
+                <button type="button" onclick="toggleRealVideoReel(1, this)" class="absolute bottom-2.5 right-2.5 bg-paper text-ink border border-ink font-mono text-[10px] font-bold px-2.5 py-1 hover:bg-folderYellow">
+                  PAUSAR ❚❚
+                </button>
+              </div>
+              <h3 class="font-serif text-xl font-bold text-paper mt-4">Juegos de Pelota & Olfato</h3>
+              <p class="text-xs text-paper/75 mt-1.5 leading-relaxed">
+                Cada salida combina caminata cardiovascular con juegos interactivos que estimulan su mente y reducen la ansiedad en casa.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-paper/15 flex justify-between font-mono text-[10px] text-paper/60">
+              <span>GRUPO: MÁX. 3 AMIGOS</span>
+              <span class="text-folderYellow">DIVERSIÓN REAL</span>
+            </div>
+          </article>
+
+          <!-- Clip 3: Video real de caminata con perro feliz en el parque -->
+          <article class="border border-paper/30 bg-[#181815] p-4 shadow-[6px_6px_0px_#F2B705] flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[10px] text-folderYellow mb-2.5">
+                <span>CLIP #03 • SENDERO SIMÓN BOLÍVAR</span>
+                <span>04:15 PM • S16 100D</span>
+              </div>
+              <div class="relative aspect-[4/3] bg-black border-4 border-black rounded-sm overflow-hidden group">
+                <video
+                  id="reel-video-2"
+                  src="https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4e/Dog_running_on_grass.webm/Dog_running_on_grass.webm.480p.vp9.webm"
+                  poster="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=900&q=85"
+                  autoplay
+                  loop
+                  muted
+                  playsinline
+                  preload="auto"
+                  class="w-full h-full object-cover"
+                ></video>
+                <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/65 via-transparent to-black/20"></div>
+                <div class="absolute top-2.5 left-2.5 bg-folderYellow text-ink font-mono text-[10px] font-bold px-2 py-0.5 flex items-center gap-1.5">
+                  <span id="reel-dot-2" class="w-1.5 h-1.5 rounded-full bg-stampRed animate-ping"></span>
+                  <span>● CAMINATA 1:1</span>
+                </div>
+                <div id="reel-tc-2" class="absolute bottom-2.5 left-2.5 bg-black/80 text-folderYellow font-mono text-[10px] font-bold px-2 py-0.5 border border-paper/20">
+                  00:22:45:09
+                </div>
+                <button type="button" onclick="toggleRealVideoReel(2, this)" class="absolute bottom-2.5 right-2.5 bg-paper text-ink border border-ink font-mono text-[10px] font-bold px-2.5 py-1 hover:bg-folderYellow">
+                  PAUSAR ❚❚
+                </button>
+              </div>
+              <h3 class="font-serif text-xl font-bold text-paper mt-4">Caminatas Sin Tirones al Sol</h3>
+              <p class="text-xs text-paper/75 mt-1.5 leading-relaxed">
+                Respetamos el ritmo de cada perro, ya sea un cachorro curioso o un senior tranquilo que disfruta tomar el sol.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-paper/15 flex justify-between font-mono text-[10px] text-paper/60">
+              <span>ARNÉS DOBLE SEGURO</span>
+              <span class="text-folderYellow">100% CUIDADO</span>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Barra Real de Cobertura y Tiempos de Recogida en Bogotá -->
+        <div class="mt-12 border border-paper/25 bg-[#181815] p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 font-mono text-xs">
+          <div>
+            <span class="text-folderYellow font-bold uppercase block">COBERTURA REAL DE RECOGIDA EN PUERTA (BOGOTÁ D.C.):</span>
+            <span class="text-paper/80 block mt-1">Parque El Virrey • Chicó Norte • Parque de la 93 • Usaquén • Rosales • Quinta Camacho • Salitre / Simón Bolívar</span>
+          </div>
+          <a href="#credencial" class="btn-ink bg-folderYellow text-ink font-bold uppercase px-5 py-3 shrink-0">
+            Verificar Mi Barrio →
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 4. ÁLBUM DEL CLUB & EXPEDIENTES DE AMIGOS (35MM) ==================== -->
+    <section id="expedientes" class="border-b border-ink py-16 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-ink mb-10 reveal-editorial">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-stampRed font-bold block mb-2">03 // ÁLBUM DEL CLUB (35MM)</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-ink">Nuestros Aventureros del Parque</h2>
+          </div>
+
+          <!-- Pestañas de Filtro Estilo Archivador -->
+          <div class="flex flex-wrap gap-2 font-mono text-xs">
+            <button type="button" class="archive-tab border border-ink bg-ink text-paper px-4 py-2 font-bold uppercase" data-filter="all">Todos los Amigos</button>
+            <button type="button" class="archive-tab border border-ink bg-paper text-ink hover:bg-paperDark px-4 py-2 font-bold uppercase" data-filter="activo">Caminata & Juego</button>
+            <button type="button" class="archive-tab border border-ink bg-paper text-ink hover:bg-paperDark px-4 py-2 font-bold uppercase" data-filter="social">Amigos en Grupo</button>
+            <button type="button" class="archive-tab border border-ink bg-paper text-ink hover:bg-paperDark px-4 py-2 font-bold uppercase" data-filter="senior">Cachorros & Seniors</button>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de Expedientes Polaroid -->
+        <div id="dossier-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Renderizado dinámicamente desde JS -->
+        </div>
+
+      </div>
+    </section>
+
+  <!-- ==================== 5. TARIFAS ESTILO TICKET PERFORADO + CALCULADORA ==================== -->
+  <section id="tarifas" class="border-b border-ink bg-paperDark/65 py-16 lg:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-14 reveal-editorial">
+        <span class="font-mono text-xs uppercase tracking-widest text-stampRed font-bold block mb-2">04 // PLANES CLAROS & AMIGABLES</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold text-ink mb-3">Arma tu Ticket de Salida</h2>
+        <p class="text-sm sm:text-base text-ink/80">Elige el ritmo ideal para tu perro. Todas nuestras salidas incluyen doble seguridad, agua fresca, juego supervisado y fotos reales.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-10 items-start max-w-5xl mx-auto">
+        
+        <!-- Panel de Selección (7 cols) -->
+        <div class="lg:col-span-7 border border-ink bg-[#FCF9F2] p-6 sm:p-8 shadow-[6px_6px_0px_#181815] space-y-7 reveal-editorial">
+          
+          <!-- 1. Modalidad -->
+          <div>
+            <label class="font-mono text-xs font-bold uppercase tracking-wider text-ink block mb-3">01. ¿Qué tipo de salida prefieren?</label>
+            <div class="grid sm:grid-cols-3 gap-3">
+              <button type="button" class="calc-mode-btn border border-ink bg-forest text-paper p-3.5 text-left transition-all" data-mode="individual" data-price="35000" data-label="Salida Individual (60m)">
+                <span class="font-mono text-[10px] uppercase block opacity-85">1 A 1 SOLO PARA ÉL</span>
+                <strong class="font-serif text-lg block mt-0.5">Salida 60 min</strong>
+                <span class="font-mono text-xs mt-1 block">$35.000</span>
+              </button>
+
+              <button type="button" class="calc-mode-btn border border-ink bg-paper hover:bg-paperDark text-ink p-3.5 text-left transition-all" data-mode="manada" data-price="42000" data-label="Caminata & Juegos (90m)">
+                <span class="font-mono text-[10px] uppercase block text-stampRed font-bold">MÁX. 3 AMIGOS</span>
+                <strong class="font-serif text-lg block mt-0.5">Caminata 90m</strong>
+                <span class="font-mono text-xs mt-1 block">$42.000</span>
+              </button>
+
+              <button type="button" class="calc-mode-btn border border-ink bg-paper hover:bg-paperDark text-ink p-3.5 text-left transition-all" data-mode="mensual" data-price="28000" data-label="Tiquetera Mensual (-20%)">
+                <span class="font-mono text-[10px] uppercase block text-forest font-bold">AHORRA 20%</span>
+                <strong class="font-serif text-lg block mt-0.5">Plan Mensual</strong>
+                <span class="font-mono text-xs mt-1 block">$28.000/salida</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Tamaño del Perro -->
+          <div>
+            <label class="font-mono text-xs font-bold uppercase tracking-wider text-ink block mb-3">02. Tamaño de tu compañero peludo:</label>
+            <div class="grid grid-cols-3 gap-3 font-mono text-xs">
+              <button type="button" class="calc-size-btn border border-ink bg-paper hover:bg-paperDark py-3 px-3 font-bold text-center" data-size="Chico (< 10kg)" data-extra="0">
+                PEQUEÑO<br><span class="text-[10px] font-normal">+$0</span>
+              </button>
+              <button type="button" class="calc-size-btn border border-ink bg-folderYellow text-ink py-3 px-3 font-bold text-center" data-size="Mediano (10-25kg)" data-extra="3000">
+                MEDIANO<br><span class="text-[10px] font-normal">+$3.000</span>
+              </button>
+              <button type="button" class="calc-size-btn border border-ink bg-paper hover:bg-paperDark py-3 px-3 font-bold text-center" data-size="Grande/Gigante (+25kg)" data-extra="6000">
+                GRANDE<br><span class="text-[10px] font-normal">+$6.000</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Extras Opcionales -->
+          <div>
+            <label class="font-mono text-xs font-bold uppercase tracking-wider text-ink block mb-3">03. Detalles extra para consentirlo:</label>
+            <div class="space-y-2.5 font-mono text-xs">
+              <label class="flex items-center justify-between border border-ink/30 bg-paper p-3 cursor-pointer hover:border-ink">
+                <span class="flex items-center gap-2.5">
+                  <input type="checkbox" class="calc-extra-chk w-4 h-4 accent-forest" data-name="Limpieza de Patitas & Cepillado" data-cost="5000">
+                  <span>Limpieza de patitas y cepillado suave al volver</span>
+                </span>
+                <strong>+$5.000</strong>
+              </label>
+
+              <label class="flex items-center justify-between border border-ink/30 bg-paper p-3 cursor-pointer hover:border-ink">
+                <span class="flex items-center gap-2.5">
+                  <input type="checkbox" class="calc-extra-chk w-4 h-4 accent-forest" data-name="Postal Polaroid Impresa en Casa" data-cost="6000">
+                  <span>Foto Polaroid física entregada en tu puerta</span>
+                </span>
+                <strong>+$6.000</strong>
+              </label>
+
+              <label class="flex items-center justify-between border border-ink/30 bg-paper p-3 cursor-pointer hover:border-ink">
+                <span class="flex items-center gap-2.5">
+                  <input type="checkbox" class="calc-extra-chk w-4 h-4 accent-forest" data-name="Juegos de Olfato & Premios" data-cost="8000">
+                  <span>15 min extra de juegos de búsqueda con snacks</span>
+                </span>
+                <strong>+$8.000</strong>
+              </label>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Ticket Perforado en Vivo (5 cols) -->
+        <div class="lg:col-span-5 pt-3 pb-3 reveal-editorial">
+          <div class="perforated-ticket p-6 sm:p-8 font-mono text-xs shadow-[8px_8px_0px_rgba(24,24,21,0.12)]">
+            
+            <div class="text-center border-b border-dashed border-ink pb-4 mb-4">
+              <p class="font-bold text-sm tracking-widest uppercase">SALIR AL PARQUE 🐾</p>
+              <p class="text-[10px] text-ink/60">CLUB CANINO • CAMINATAS & DIVERSIÓN</p>
+              <p class="text-[10px] text-ink/60 mt-1" id="ticket-date-stamp">TICKET DE SALIDA • VÁLIDO HOY</p>
+            </div>
+
+            <div class="space-y-2.5 border-b border-dashed border-ink pb-4 mb-4">
+              <div class="flex justify-between">
+                <span id="ticket-mode-name">Salida Individual (60m)</span>
+                <strong id="ticket-mode-price">$35.000</strong>
+              </div>
+              <div class="flex justify-between text-ink/80">
+                <span id="ticket-size-name">Tamaño: Mediano (10-25kg)</span>
+                <span id="ticket-size-price">$3.000</span>
+              </div>
+              <div id="ticket-extras-list" class="space-y-1.5 text-forest">
+                <!-- Extras marcados aparecerán aquí -->
+              </div>
+              <div class="flex justify-between text-ink/75 pt-1">
+                <span>GPS en Vivo + Fotos 35mm</span>
+                <span class="text-forest font-bold">¡GRATIS!</span>
+              </div>
+            </div>
+
+            <div class="flex items-baseline justify-between mb-6">
+              <span class="font-bold text-sm uppercase">TOTAL DE SALIDA</span>
+              <span id="ticket-total-amount" class="font-serif text-3xl font-extrabold text-stampRed">$38.000</span>
+            </div>
+
+            <a href="#credencial" onclick="transferTicketToBooking()" data-cursor="[¡LISTO!]" class="btn-ink block w-full text-center bg-ink hover:bg-forest text-paper font-bold uppercase tracking-widest py-3.5">
+              Usar Ticket en Credencial →
+            </a>
+
+            <p class="text-[10px] text-center text-ink/60 mt-4">
+              * PRIMERA CONOCIDA EN EL PARQUE TOTALMENTE SIN COSTO.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. RESERVA & EMISIÓN DE CREDENCIAL OFICIAL DE SOCIO ==================== -->
+  <section id="credencial" class="py-16 lg:py-24">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8">
+      
+      <div class="border border-ink bg-[#FCF9F2] p-6 sm:p-12 shadow-[8px_8px_0px_#181815] reveal-editorial">
+        <div class="grid lg:grid-cols-12 gap-10 items-start">
+          
+          <!-- Información Editorial (5 cols) -->
+          <div class="lg:col-span-5 space-y-5">
+            <span class="inline-block bg-folderYellow text-ink border border-ink font-mono text-[11px] font-bold uppercase px-3 py-1">
+              05 // ÚNETE AL CLUB
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+              Saca la Credencial de Socio para tu Perro
+            </h2>
+            <p class="text-sm text-ink/85 leading-relaxed">
+              Completa estos datos y emitiremos al instante su <strong>Carnet Oficial de Salir al Parque</strong> con número de socio único. ¡Podrás ponerle el sello de bienvenida y coordinar su primera caminata!
+            </p>
+
+            <div class="border-t border-b border-ink/25 py-4 space-y-2.5 font-mono text-xs">
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-heart text-stampRed"></i>
+                <span>Saludo previo en casa o parque sin compromiso</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-shield-dog text-forest"></i>
+                <span>Doble mosquetón seguro y paseo sin tirones</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-camera text-forest"></i>
+                <span>Álbum de fotos de su caminata al terminar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulario de Registro (7 cols) -->
+          <form id="club-membership-form" class="lg:col-span-7 space-y-5 font-mono text-xs">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-bold uppercase mb-1.5">Tu Nombre (Humano Responsable) *</label>
+                <input type="text" id="input-human" required placeholder="Ej. Camila Restrepo" class="w-full border border-ink bg-paper px-3.5 py-3 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest">
+              </div>
+              <div>
+                <label class="block font-bold uppercase mb-1.5">Nombre de tu Perro *</label>
+                <input type="text" id="input-dog" required placeholder="Ej. Bruno" class="w-full border border-ink bg-paper px-3.5 py-3 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-bold uppercase mb-1.5">Raza y Tamaño *</label>
+                <input type="text" id="input-breed" required placeholder="Ej. Beagle — Mediano" class="w-full border border-ink bg-paper px-3.5 py-3 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest">
+              </div>
+              <div>
+                <label class="block font-bold uppercase mb-1.5">Plan de Salida Elegido *</label>
+                <input type="text" id="input-plan" required value="Salida Individual (60m) • $38.000" class="w-full border border-ink bg-paperDark px-3.5 py-3 font-bold text-forest focus:outline-none">
+              </div>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-bold uppercase mb-1.5">Día de la Salida *</label>
+                <input type="date" id="input-date" required class="w-full border border-ink bg-paper px-3.5 py-3 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest">
+              </div>
+              <div>
+                <label class="block font-bold uppercase mb-1.5">Horario Favorito *</label>
+                <select id="input-slot" class="w-full border border-ink bg-paper px-3.5 py-3 font-bold focus:bg-white focus:outline-none">
+                  <option value="07:30 AM — Caminata Fresca de Mañana">07:30 AM — Caminata Fresca de Mañana</option>
+                  <option value="10:30 AM — Sol & Juegos en el Prado">10:30 AM — Sol & Juegos en el Prado</option>
+                  <option value="04:00 PM — Tarde de Amigos en el Parque">04:00 PM — Tarde de Amigos en el Parque</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold uppercase mb-1.5">¿Qué es lo que más le gusta hacer en el parque?</label>
+              <textarea id="input-notes" rows="2" placeholder="Ej. Le encanta correr tras la pelota, saludar a otros perritos y descansar bajo los árboles..." class="w-full border border-ink bg-paper px-3.5 py-2.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-forest"></textarea>
+            </div>
+
+            <button type="submit" data-cursor="[¡BIENVENIDO!]" class="btn-ink w-full bg-stampRed hover:bg-forest text-paper font-bold uppercase tracking-widest py-4 text-sm flex items-center justify-center gap-3">
+              <i class="fa-solid fa-paw"></i>
+              <span>Emitir Credencial de Salir al Parque</span>
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== 7. PIE DE PÁGINA EDITORIAL ==================== -->
+  <footer class="border-t border-ink bg-ink text-paper py-12 font-mono text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div>
+        <span class="font-serif text-2xl font-bold tracking-tight uppercase block text-paper">Salir al Parque 🐾</span>
+        <span class="text-paper/70 block mt-1">Club Canino de Barrio • Caminatas, Amigos & Diversión al Aire Libre</span>
+      </div>
+      <div class="flex flex-wrap gap-6 text-paper/85">
+        <a href="#inicio" class="hover:text-folderYellow">INICIO</a>
+        <a href="#bitacora" class="hover:text-folderYellow">RUTA EN VIVO</a>
+        <a href="#expedientes" class="hover:text-folderYellow">ÁLBUM</a>
+        <a href="#tarifas" class="hover:text-folderYellow">TICKET</a>
+      </div>
+      <div class="text-paper/65">
+        PARQUE EL VIRREY & CHICÓ • HECHO CON AMOR PERRUNO
+      </div>
+    </div>
+  </footer>
+
+  </main>
+
+  <!-- ==================== MODAL 1: MESA DE LUZ DE CUARTO OSCURO (LIGHTBOX) ==================== -->
+  <div id="darkroom-lightbox" class="hidden fixed inset-0 z-50 bg-darkroom/95 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeDarkroomLightbox()">
+    <div class="max-w-5xl w-full border border-paper/30 bg-[#181815] text-paper shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      
+      <!-- Barra superior de Mesa de Luz -->
+      <div class="flex items-center justify-between px-5 py-3 border-b border-paper/20 font-mono text-xs">
+        <div class="flex items-center gap-3">
+          <span class="w-2.5 h-2.5 rounded-full bg-folderYellow"></span>
+          <span id="lb-folio" class="text-folderYellow font-bold">SOCIO #01</span>
+          <span class="hidden sm:inline text-paper/40">|</span>
+          <span id="lb-camera-specs" class="hidden sm:inline text-paper/75">Lente 50mm f/1.8 • Kodak Gold 400</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="lb-zoom-btn" onclick="toggleLightboxZoom()" class="border border-paper/40 hover:border-folderYellow px-3 py-1 text-[11px] uppercase">
+            <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Lupa
+          </button>
+          <button onclick="closeDarkroomLightbox()" class="border border-paper/40 hover:bg-stampRed hover:border-stampRed px-3 py-1 text-[11px] uppercase">
+            Cerrar [ESC]
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenido Principal de la Mesa de Luz -->
+      <div class="grid md:grid-cols-12">
+        <div class="md:col-span-7 bg-black flex items-center justify-center overflow-hidden aspect-[4/3] relative">
+          <img id="lb-image" src="" alt="Foto del paseo" onclick="toggleLightboxZoom()" class="w-full h-full object-cover cursor-zoom-in transition-transform duration-300">
+        </div>
+        <div class="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div>
+            <span id="lb-category-tag" class="inline-block bg-forest text-paper font-mono text-[10px] uppercase px-2.5 py-1 mb-3">CAMINATA & JUEGO</span>
+            <h3 id="lb-title" class="font-serif text-3xl font-bold text-paper mb-2">Simón</h3>
+            <p id="lb-subtitle" class="font-mono text-xs text-folderYellow mb-4">Golden Retriever • 3 Años</p>
+            <p id="lb-story" class="text-sm text-paper/85 leading-relaxed"></p>
+          </div>
+
+          <div class="space-y-4 pt-4 border-t border-paper/20">
+            <div class="font-mono text-[11px] text-paper/70 flex justify-between">
+              <span>SU PLAN FAVORITO:</span>
+              <strong id="lb-temperament" class="text-paper">Correr & Olfatear</strong>
+            </div>
+            <div class="flex items-center justify-between gap-3 font-mono text-xs">
+              <button onclick="navigateLightbox(-1)" class="flex-1 border border-paper/40 hover:bg-paper hover:text-ink py-2.5 uppercase font-bold transition-colors">
+                ← Anterior
+              </button>
+              <button onclick="navigateLightbox(1)" class="flex-1 border border-paper/40 hover:bg-paper hover:text-ink py-2.5 uppercase font-bold transition-colors">
+                Siguiente →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: CREDENCIAL OFICIAL DE SOCIO CON SELLO ESTAMPABLE ==================== -->
+  <div id="membership-card-modal" class="hidden fixed inset-0 z-50 bg-ink/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeMembershipModal()">
+    <div class="max-w-lg w-full border-2 border-ink bg-paper p-6 sm:p-8 shadow-[12px_12px_0px_#F2B705] relative" onclick="event.stopPropagation()">
+      
+      <button onclick="closeMembershipModal()" class="absolute top-4 right-4 border border-ink bg-paperDark hover:bg-stampRed hover:text-paper px-2.5 py-1 font-mono text-xs font-bold">
+        X
+      </button>
+
+      <!-- Encabezado de Credencial -->
+      <div class="flex items-center justify-between border-b-2 border-ink pb-3 mb-5">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-widest text-forest font-bold block">CLUB SALIR AL PARQUE 🐾</span>
+          <h3 class="font-serif text-2xl font-extrabold uppercase tracking-tight">Carnet de Socio Feliz</h3>
+        </div>
+        <div class="text-right font-mono">
+          <span class="text-[10px] text-ink/60 block">SOCIO N°</span>
+          <strong id="card-folio-number" class="text-sm text-stampRed">SP-2026-402</strong>
+        </div>
+      </div>
+
+      <!-- Cuerpo de Credencial -->
+      <div class="grid grid-cols-12 gap-4 items-center mb-6 relative">
+        <div class="col-span-4 border border-ink bg-paperDark p-1.5">
+          <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x240/1F6E43/F6F2EA?text=SOCIO'" alt="Foto Socio" class="w-full aspect-[4/5] object-cover contrast-110">
+        </div>
+        <div class="col-span-8 font-mono text-xs space-y-2">
+          <div>
+            <span class="text-[10px] text-ink/55 block">AVENTURERO PELUDO:</span>
+            <strong id="card-dog-name" class="font-serif text-xl text-ink uppercase">BRUNO</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-ink/55 block">MEJOR AMIGO HUMANO:</span>
+            <strong id="card-human-name" class="text-ink">Camila Restrepo</strong>
+          </div>
+          <div>
+            <span class="text-[10px] text-ink/55 block">PRÓXIMA SALIDA:</span>
+            <span id="card-schedule-info" class="text-forest font-bold block">Salida Individual • 07:30 AM</span>
+          </div>
+        </div>
+
+        <!-- Sello Rojo Estampable -->
+        <div id="official-red-stamp" class="hidden absolute right-2 -bottom-3 border-4 border-stampRed text-stampRed px-3 py-1.5 font-mono font-extrabold text-xs uppercase tracking-widest transform -rotate-12 bg-paper/90 pointer-events-none">
+          ¡BIENVENIDO AL PARQUE! 🐾
+        </div>
+      </div>
+
+      <!-- Código de barras analógico SVG -->
+      <div class="border-t border-b border-ink py-2.5 mb-5 flex items-center justify-between">
+        <svg class="h-8 w-44" viewBox="0 0 180 32">
+          <g fill="#181815">
+            <rect x="2" width="3" height="32"/><rect x="8" width="1" height="32"/><rect x="13" width="4" height="32"/>
+            <rect x="21" width="2" height="32"/><rect x="27" width="1" height="32"/><rect x="32" width="5" height="32"/>
+            <rect x="41" width="2" height="32"/><rect x="47" width="3" height="32"/><rect x="54" width="1" height="32"/>
+            <rect x="60" width="4" height="32"/><rect x="68" width="2" height="32"/><rect x="74" width="3" height="32"/>
+            <rect x="82" width="1" height="32"/><rect x="88" width="4" height="32"/><rect x="96" width="2" height="32"/>
+            <rect x="103" width="3" height="32"/><rect x="110" width="1" height="32"/><rect x="116" width="5" height="32"/>
+            <rect x="125" width="2" height="32"/><rect x="132" width="3" height="32"/><rect x="140" width="1" height="32"/>
+            <rect x="146" width="4" height="32"/><rect x="155" width="2" height="32"/><rect x="162" width="3" height="32"/>
+          </g>
+        </svg>
+        <span class="font-mono text-[10px] text-forest font-bold">PASE DE DIVERSIÓN ACTIVO</span>
+      </div>
+
+      <!-- Acciones Interactivas -->
+      <div class="flex flex-col sm:flex-row gap-3 font-mono text-xs">
+        <button id="btn-stamp-approval" onclick="triggerInkStamp()" class="btn-ink flex-1 bg-stampRed text-paper font-bold uppercase tracking-wider py-3.5 px-4 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-stamp"></i>
+          <span>Estampar Sello de Bienvenida</span>
+        </button>
+        <button onclick="window.print()" class="btn-ink bg-paperDark text-ink font-bold uppercase tracking-wider py-3.5 px-4">
+          <i class="fa-solid fa-print"></i> Guardar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPTS DE INTERACCIÓN EDITORIAL ==================== -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    // 0A. RELOJ EN VIVO Y CLIMA REAL DE BOGOTÁ (PARQUE EL VIRREY)
+    function updateBogotaClock() {
+      const clockEl = document.getElementById('bogota-clock-header');
+      if (!clockEl) return;
+      const nowBogota = new Intl.DateTimeFormat('es-CO', {
+        timeZone: 'America/Bogota',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      }).format(new Date());
+      clockEl.textContent = nowBogota.toUpperCase();
+    }
+    updateBogotaClock();
+    setInterval(updateBogotaClock, 1000);
+
+    function getBogotaFallbackWeather() {
+      const bogotaHour = parseInt(
+        new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', hour: 'numeric', hour12: false }).format(new Date()),
+        10
+      );
+      if (bogotaHour >= 6 && bogotaHour < 11) return { temp: 14, desc: 'MAÑANA FRESCA', wind: 9 };
+      if (bogotaHour >= 11 && bogotaHour < 16) return { temp: 19, desc: 'SOLEADO PARCIAL', wind: 13 };
+      if (bogotaHour >= 16 && bogotaHour < 19) return { temp: 15, desc: 'TARDE FRESCA', wind: 11 };
+      return { temp: 12, desc: 'NOCHE DESPEJADA', wind: 7 };
+    }
+
+    function applyBogotaWeatherUI(temp, desc, wind) {
+      const headerTemp = document.getElementById('bogota-temp-header');
+      const headerWeather = document.getElementById('bogota-weather-header');
+      const mapTemp = document.getElementById('bogota-temp-map');
+
+      if (headerTemp) headerTemp.textContent = `${temp}°C`;
+      if (headerWeather) headerWeather.textContent = desc;
+      if (mapTemp) mapTemp.textContent = `${temp}°C • ${desc} • VIENTO ${wind} KM/H`;
+    }
+
+    async function fetchBogotaLiveWeather() {
+      const fallback = getBogotaFallbackWeather();
+      applyBogotaWeatherUI(fallback.temp, fallback.desc, fallback.wind);
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(
+          'https://api.open-meteo.com/v1/forecast?latitude=4.6768&longitude=-74.0548&current=temperature_2m,weather_code,wind_speed_10m&timezone=America%2FBogota',
+          { signal: controller.signal }
+        );
+        clearTimeout(timeoutId);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.current) return;
+
+        const temp = Math.round(data.current.temperature_2m);
+        const code = data.current.weather_code;
+        const wind = Math.round(data.current.wind_speed_10m);
+
+        let desc = 'CIELO DESPEJADO';
+        if (code >= 1 && code <= 3) desc = 'PARCIALMENTE NUBLADO';
+        else if (code >= 45 && code <= 48) desc = 'NEBLINA SUAVE';
+        else if (code >= 51 && code <= 67) desc = 'LLOVIZNA LIGERA';
+        else if (code >= 80 && code <= 99) desc = 'LLUVIA EN BOGOTÁ';
+
+        applyBogotaWeatherUI(temp, desc, wind);
+      } catch (_) {
+        // Silencioso: respaldo horario real de Bogotá activo
+      }
+    }
+    fetchBogotaLiveWeather();
+
+    // Controlador de Videos Reales en el Parque (Wikimedia Commons WebM/MP4 con respaldo seguro)
+    const fallbackRealDogVideos = [
+      'https://upload.wikimedia.org/wikipedia/commons/transcoded/3/3c/Dogs_playing_in_the_park.webm/Dogs_playing_in_the_park.webm.480p.vp9.webm',
+      'https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b5/Golden_Retriever_playing_in_grass.webm/Golden_Retriever_playing_in_grass.webm.480p.vp9.webm',
+      'https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4e/Dog_running_on_grass.webm/Dog_running_on_grass.webm.480p.vp9.webm'
+    ];
+
+    function initRealParkVideos() {
+      [0, 1, 2].forEach((idx) => {
+        const video = document.getElementById(`reel-video-${idx}`);
+        const tcEl = document.getElementById(`reel-tc-${idx}`);
+        if (!video) return;
+
+        video.addEventListener('error', () => {
+          const altSrc = fallbackRealDogVideos[(idx + 1) % fallbackRealDogVideos.length];
+          if (video.src !== altSrc) {
+            video.src = altSrc;
+            video.load();
+            video.play().catch(() => {});
+          }
+        }, { once: true });
+
+        video.addEventListener('timeupdate', () => {
+          if (!tcEl) return;
+          const total = Math.floor(video.currentTime || 0);
+          const mins = String(Math.floor(total / 60)).padStart(2, '0');
+          const secs = String(total % 60).padStart(2, '0');
+          const frames = String(Math.floor(((video.currentTime || 0) % 1) * 24)).padStart(2, '0');
+          tcEl.textContent = `00:${mins}:${secs}:${frames}`;
+        });
+
+        video.play().catch(() => {});
+      });
+    }
+
+    function toggleRealVideoReel(idx, btn) {
+      const video = document.getElementById(`reel-video-${idx}`);
+      const dot = document.getElementById(`reel-dot-${idx}`);
+      if (!video) return;
+
+      if (video.paused) {
+        video.play().then(() => {
+          btn.textContent = 'PAUSAR ❚❚';
+          if (dot) {
+            dot.style.animationPlayState = 'running';
+            dot.style.opacity = '1';
+          }
+        }).catch(() => {});
+      } else {
+        video.pause();
+        btn.textContent = 'REPRODUCIR ▶';
+        if (dot) {
+          dot.style.animationPlayState = 'paused';
+          dot.style.opacity = '0.35';
+        }
+      }
+    }
+
+    initRealParkVideos();
+
+    // 1. MENÚ MÓVIL
+    const mobileToggle = document.getElementById('mobile-nav-toggle');
+    const mobileDrawer = document.getElementById('mobile-nav-drawer');
+    if (mobileToggle && mobileDrawer) {
+      mobileToggle.addEventListener('click', () => mobileDrawer.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+      });
+    }
+
+    // Parallax suave en el parque de portada y revelado editorial al hacer scroll
+    const heroParkBg = document.getElementById('hero-park-bg');
+    window.addEventListener('scroll', () => {
+      if (heroParkBg && window.scrollY < 900) {
+        heroParkBg.style.transform = `translateY(${window.scrollY * 0.22}px)`;
+      }
+    }, { passive: true });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal-editorial').forEach(el => revealObserver.observe(el));
+
+    // 2. DATOS DEL ÁLBUM DEL CLUB (35MM) & MESA DE LUZ
+    const dossiers = [
+      {
+        folio: 'SOCIO #01',
+        name: 'Simón',
+        breed: 'Golden Retriever • 3 Años',
+        category: 'activo',
+        categoryLabel: 'CAMINATA & JUEGO',
+        temperament: 'Correr & Pelota',
+        camera: 'Lente 50mm f/1.8 • Kodak Gold 400',
+        img: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=85',
+        story: 'Fanático número uno de los prados abiertos del Parque El Virrey. Siempre saluda moviendo toda la cola y disfruta trotar junto a sus dos mejores amigos del grupo.'
+      },
+      {
+        folio: 'SOCIO #02',
+        name: 'Toby & Lola',
+        breed: 'Mestizos Juguetones • 2 Años',
+        category: 'social',
+        categoryLabel: 'AMIGOS EN GRUPO',
+        temperament: 'Juegos en Equipo',
+        camera: 'Lente 35mm f/2.0 • Portra 400',
+        img: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=85',
+        story: 'Inseparables desde su primera caminata matutina. Les encanta explorar los senderos con árboles y compartir pausas de agua fresca.'
+      },
+      {
+        folio: 'SOCIO #03',
+        name: 'Bruno',
+        breed: 'Beagle Explorador • 4 Años',
+        category: 'activo',
+        categoryLabel: 'CAMINATA & JUEGO',
+        temperament: 'Rastreo & Olfato',
+        camera: 'Lente 50mm f/1.4 • Fujifilm C200',
+        img: 'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=800&q=85',
+        story: 'Tiene la nariz más curiosa del barrio. Disfruta juegos de búsqueda de premios escondidos en el césped antes de volver relajado a casa.'
+      },
+      {
+        folio: 'SOCIO #04',
+        name: 'Milo',
+        breed: 'Cachorro Labrador • 8 Meses',
+        category: 'senior',
+        categoryLabel: 'CACHORROS & SENIORS',
+        temperament: 'Aprendizaje Suave',
+        camera: 'Lente 35mm f/2.0 • Kodak Gold 400',
+        img: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=800&q=85',
+        story: 'Salidas cortas y positivas diseñadas para que socialice con calma, camine sin tirones y gane confianza en el parque.'
+      },
+      {
+        folio: 'SOCIO #05',
+        name: 'Canela',
+        breed: 'Cocker Spaniel • 9 Años',
+        category: 'senior',
+        categoryLabel: 'CACHORROS & SENIORS',
+        temperament: 'Paseo Tranquilo al Sol',
+        camera: 'Lente 85mm f/1.8 • Portra 400',
+        img: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=800&q=85',
+        story: 'Una dama del club que prefiere caminatas suaves por senderos planos, caricias bajo los árboles y fotos dignas de portada.'
+      },
+      {
+        folio: 'SOCIO #06',
+        name: 'Kira',
+        breed: 'Border Collie • 3 Años',
+        category: 'social',
+        categoryLabel: 'AMIGOS EN GRUPO',
+        temperament: 'Agilidad & Diversión',
+        camera: 'Lente 50mm f/1.8 • Kodak UltraMax',
+        img: 'https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=800&q=85',
+        story: 'Atleta estrella de las rutas largas hacia el Parque de la 93 y Simón Bolívar. Siempre lista para una ronda extra de frisbee.'
+      }
+    ];
+
+    let currentLightboxIndex = 0;
+
+    function renderDossiers(filter = 'all') {
+      const grid = document.getElementById('dossier-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      dossiers.forEach((item, idx) => {
+        if (filter !== 'all' && item.category !== filter) return;
+        const rot = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+        const card = document.createElement('article');
+        card.className = `polaroid-frame ${rot} cursor-pointer flex flex-col justify-between`;
+        card.dataset.cursor = '[ABRIR MESA]';
+        card.onclick = () => openLightboxByIndex(idx);
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between font-mono text-[10px] text-ink/65 mb-2">
+              <span class="font-bold text-forest">${item.folio}</span>
+              <span>${item.categoryLabel}</span>
+            </div>
+            <div class="aspect-[4/3] overflow-hidden border border-ink/20 bg-paperDark">
+              <img src="${item.img}" onerror="this.src='https://placehold.co/600x450/1F6E43/F6F2EA?text=${encodeURIComponent(item.name)}'" alt="${item.name}" class="w-full h-full object-cover">
+            </div>
+            <div class="pt-3">
+              <div class="flex items-baseline justify-between">
+                <h3 class="font-serif text-2xl font-bold text-ink">${item.name}</h3>
+                <span class="font-hand text-lg text-stampRed font-bold">${item.temperament}</span>
+              </div>
+              <p class="font-mono text-[11px] text-ink/70 mt-0.5">${item.breed}</p>
+              <p class="text-xs text-ink/85 mt-2.5 leading-relaxed">${item.story}</p>
+            </div>
+          </div>
+          <div class="mt-4 pt-2.5 border-t border-dashed border-ink/30 flex items-center justify-between font-mono text-[10px] text-forest font-bold">
+            <span>VER EXPEDIENTE 35MM</span>
+            <span>→</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.archive-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.archive-tab').forEach(t => {
+          t.classList.remove('bg-ink', 'text-paper');
+          t.classList.add('bg-paper', 'text-ink');
+        });
+        tab.classList.remove('bg-paper', 'text-ink');
+        tab.classList.add('bg-ink', 'text-paper');
+        renderDossiers(tab.dataset.filter);
+      });
+    });
+
+    renderDossiers('all');
+
+    // Funciones Mesa de Luz (Lightbox)
+    function openLightboxByIndex(index) {
+      currentLightboxIndex = index;
+      const item = dossiers[index];
+      const imgEl = document.getElementById('lb-image');
+      imgEl.classList.remove('lightbox-zoomed');
+      imgEl.src = item.img;
+      document.getElementById('lb-folio').textContent = item.folio;
+      document.getElementById('lb-camera-specs').textContent = item.camera;
+      document.getElementById('lb-category-tag').textContent = item.categoryLabel;
+      document.getElementById('lb-title').textContent = item.name;
+      document.getElementById('lb-subtitle').textContent = item.breed;
+      document.getElementById('lb-story').textContent = item.story;
+      document.getElementById('lb-temperament').textContent = item.temperament;
+      document.getElementById('darkroom-lightbox').classList.remove('hidden');
+    }
+
+    function closeDarkroomLightbox() {
+      document.getElementById('darkroom-lightbox').classList.add('hidden');
+    }
+
+    function toggleLightboxZoom() {
+      const imgEl = document.getElementById('lb-image');
+      imgEl.classList.toggle('lightbox-zoomed');
+    }
+
+    function navigateLightbox(dir) {
+      const next = (currentLightboxIndex + dir + dossiers.length) % dossiers.length;
+      openLightboxByIndex(next);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDarkroomLightbox();
+        closeMembershipModal();
+      }
+    });
+
+    // 5. PLANIFICADOR Y SIMULADOR REAL DE RUTAS EN BOGOTÁ (LEAFLET + TRAZADO GPS REAL)
+    const bogotaWalkRoutes = {
+      'virrey-93': {
+        title: 'El Virrey → Parque 93',
+        totalKm: 1.85,
+        gmapsUrl: 'https://www.google.com/maps/dir/?api=1&origin=4.6768,-74.0548&destination=4.6767,-74.0483&travelmode=walking',
+        // Trazado GPS real paso a paso por senderos y calles de Bogotá (Cra 15 -> Sendero Virrey -> Cra 11 -> Calle 93B -> Parque 93)
+        waypoints: [
+          [4.67685, -74.05482],
+          [4.67662, -74.05395],
+          [4.67631, -74.05292],
+          [4.67598, -74.05188],
+          [4.67562, -74.05075],
+          [4.67588, -74.05012],
+          [4.67628, -74.04945],
+          [4.67658, -74.04885],
+          [4.67674, -74.04832]
+        ],
+        logs: [
+          {
+            status: 'SALIDA: PARQUE EL VIRREY (CRA 15)',
+            bpm: 'LISTOS',
+            note: '"¡Arrancamos en el Parque El Virrey (Cra 15 con Calle 88)! Arnés doble verificado y agua fresca lista rumbo al Parque de la 93."'
+          },
+          {
+            status: 'TRAMO 1: SENDERO QUEBRADA EL VIRREY',
+            bpm: 'ALEGRE',
+            note: '"Caminamos por el sendero ecológico junto a la quebrada. Mucho césped fresco para olfatear y paso súper animado."'
+          },
+          {
+            status: 'TRAMO 2: CRUCE PEATONAL CRA 11',
+            bpm: 'HIDRATADOS',
+            note: '"Pausa en la zona sombreada para tomar agua fresca y dar un premio antes de subir hacia la 93."'
+          },
+          {
+            status: 'TRAMO 3: ALAMEDA CALLE 93B',
+            bpm: '¡A JUGAR!',
+            note: '"Ya casi llegamos al Parque de la 93. ¡Colitas moviéndose sin parar y saludando a otros perritos vecinos!"'
+          },
+          {
+            status: '¡DESTINO: PARQUE DE LA 93 (1.85 KM)!',
+            bpm: '¡FELICES!',
+            note: '"¡Meta cumplida en el Parque de la 93! Recorrimos 1.85 km completos de caminata, juegos y diversión."'
+          }
+        ]
+      },
+      'virrey-circuito': {
+        title: 'Circuito Parque El Virrey',
+        totalKm: 2.40,
+        gmapsUrl: 'https://www.google.com/maps/dir/?api=1&origin=4.6776,-74.0575&destination=4.6754,-74.0502&travelmode=walking',
+        waypoints: [
+          [4.67762, -74.05748],
+          [4.67732, -74.05615],
+          [4.67698, -74.05482],
+          [4.67642, -74.05315],
+          [4.67588, -74.05155],
+          [4.67545, -74.05025],
+          [4.67595, -74.05195],
+          [4.67655, -74.05375],
+          [4.67712, -74.05565],
+          [4.67762, -74.05748]
+        ],
+        logs: [
+          {
+            status: 'SALIDA: ENTRADA OCCIDENTAL VIRREY',
+            bpm: 'LISTOS',
+            note: '"¡Iniciamos el Circuito Completo del Parque El Virrey! Ideal para perros con buena energía que aman explorar."'
+          },
+          {
+            status: 'TRAMO 1: PUENTE PEATONAL CRA 15',
+            bpm: 'ACTIVOS',
+            note: '"Caminata a buen ritmo bajo los eucaliptos. Todos disfrutando la brisa fresca de Bogotá."'
+          },
+          {
+            status: 'TRAMO 2: ZONA VERDE CRA 11',
+            bpm: '¡A JUGAR!',
+            note: '"Llegamos al extremo oriental del parque: sesión de juegos con pelota y búsqueda de premios en el pasto."'
+          },
+          {
+            status: 'TRAMO 3: PRADO CENTRAL DE SOMBRA',
+            bpm: 'RELAJADOS',
+            note: '"Pausa de hidratación en el prado central y caminata tranquila de vuelta."'
+          },
+          {
+            status: '¡CIRCUITO COMPLETADO (2.40 KM)!',
+            bpm: '¡FELICES!',
+            note: '"¡Vuelta completa al Parque El Virrey lograda! 2.40 km recorridos con patitas limpias y energía equilibrada."'
+          }
+        ]
+      },
+      'simon-bolivar': {
+        title: 'Simón Bolívar → Sendero del Lago',
+        totalKm: 3.10,
+        gmapsUrl: 'https://www.google.com/maps/dir/?api=1&origin=4.6584,-74.0939&destination=4.6552,-74.0885&travelmode=walking',
+        waypoints: [
+          [4.65842, -74.09388],
+          [4.65785, -74.09285],
+          [4.65718, -74.09178],
+          [4.65625, -74.09012],
+          [4.65524, -74.08852],
+          [4.65468, -74.08995],
+          [4.65452, -74.09152],
+          [4.65595, -74.09265],
+          [4.65725, -74.09335],
+          [4.65842, -74.09388]
+        ],
+        logs: [
+          {
+            status: 'SALIDA: PARQUE SIMÓN BOLÍVAR (CALLE 63)',
+            bpm: 'LISTOS',
+            note: '"¡Arrancamos la gran expedición en el Parque Metropolitano Simón Bolívar! Mucho espacio abierto para disfrutar."'
+          },
+          {
+            status: 'TRAMO 1: BOSQUE DE PINOS',
+            bpm: 'EXPLORANDO',
+            note: '"Caminata entre pinos gigantes con mil aromas naturales para estimular su olfato."'
+          },
+          {
+            status: 'TRAMO 2: MIRADOR DEL LAGO',
+            bpm: '¡MARAVILLA!',
+            note: '"Parada frente al lago principal para hidratarnos y tomar fotos con el paisaje de fondo."'
+          },
+          {
+            status: 'TRAMO 3: PRADO SUR DE DIVERSIÓN',
+            bpm: '¡A JUGAR!',
+            note: '"Juegos supervisados en el césped amplio antes de emprender el regreso tranquilo."'
+          },
+          {
+            status: '¡EXPEDICIÓN COMPLETADA (3.10 KM)!',
+            bpm: '¡CAMPEONES!',
+            note: '"¡3.10 km recorridos en el Simón Bolívar! Regresamos listos para una siesta reparadora."'
+          }
+        ]
+      }
+    };
+
+    let currentRouteKey = 'virrey-93';
+    let bogotaMap = null;
+    let currentTileLayer = null;
+    let plannedPolyline = null;
+    let walkedPolyline = null;
+    let startMarker = null;
+    let endMarker = null;
+    let packLeafletMarker = null;
+    let routeCoords = []; // Array de [lat, lng] detallados
+    let simulationInterval = null;
+    let simulationRunning = false;
+    let simStepIndex = 0;
+    let simSeconds = 0;
+
+    function createBogotaTileLayer(type = 'streets') {
+      if (type === 'esri') {
+        return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri &mdash; Bogotá D.C.',
+          maxZoom: 19
+        });
+      }
+      // Servidor callejero ArcGIS World Street Map (Funciona libre en iframes sin 403 ni API Key)
+      return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Bogotá D.C.',
+        maxZoom: 19
+      });
+    }
+
+    function switchBogotaMapLayer(type) {
+      if (!bogotaMap) return;
+      if (currentTileLayer) bogotaMap.removeLayer(currentTileLayer);
+      currentTileLayer = createBogotaTileLayer(type).addTo(bogotaMap);
+
+      const btnStreets = document.getElementById('btn-map-streets');
+      const btnEsri = document.getElementById('btn-map-esri');
+      if (btnStreets && btnEsri) {
+        if (type === 'streets') {
+          btnStreets.className = 'bg-ink text-paper px-2 py-0.5 font-bold uppercase';
+          btnEsri.className = 'bg-paper text-ink px-2 py-0.5 font-bold uppercase hover:bg-paperDark';
+        } else {
+          btnEsri.className = 'bg-ink text-paper px-2 py-0.5 font-bold uppercase';
+          btnStreets.className = 'bg-paper text-ink px-2 py-0.5 font-bold uppercase hover:bg-paperDark';
+        }
+      }
+    }
+
+    function initBogotaRealMap() {
+      const mapEl = document.getElementById('bogota-real-map');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      bogotaMap = L.map('bogota-real-map', {
+        zoomControl: true,
+        scrollWheelZoom: false
+      }).setView([4.6765, -74.0515], 16);
+
+      // Capa oficial OpenStreetMap libre sin API Key
+      currentTileLayer = createBogotaTileLayer('streets').addTo(bogotaMap);
+
+      loadBogotaRoute(currentRouteKey);
+    }
+
+    function loadBogotaRoute(routeKey) {
+      stopWalkSimulation(true);
+      currentRouteKey = routeKey;
+      const routeData = bogotaWalkRoutes[routeKey];
+
+      document.getElementById('route-distance-badge').textContent = `META: ${routeData.totalKm.toFixed(2)} KM`;
+      document.getElementById('route-endpoints-label').textContent = routeData.title;
+      document.getElementById('route-km-live').textContent = `0.00 / ${routeData.totalKm.toFixed(2)} km recorridos`;
+      document.getElementById('gmaps-directions-link').href = routeData.gmapsUrl;
+      document.getElementById('patrol-status-text').textContent = routeData.logs[0].status;
+      document.getElementById('field-log-note').textContent = routeData.logs[0].note;
+      document.getElementById('tele-dist').textContent = '0.00 km';
+      const teleCal = document.getElementById('tele-calories');
+      if (teleCal) teleCal.textContent = '0 kcal';
+      document.getElementById('tele-bpm').textContent = routeData.logs[0].bpm;
+
+      // Interpolar puntos GPS reales de Bogotá para animación fluida
+      routeCoords = interpolatePath(routeData.waypoints, 90);
+
+      // Limpiar capas anteriores
+      if (plannedPolyline) bogotaMap.removeLayer(plannedPolyline);
+      if (walkedPolyline) bogotaMap.removeLayer(walkedPolyline);
+      if (startMarker) bogotaMap.removeLayer(startMarker);
+      if (endMarker) bogotaMap.removeLayer(endMarker);
+      if (packLeafletMarker) bogotaMap.removeLayer(packLeafletMarker);
+
+      // Línea punteada de la ruta planeada
+      plannedPolyline = L.polyline(routeCoords, {
+        color: '#181815',
+        weight: 4,
+        opacity: 0.45,
+        dashArray: '8, 8'
+      }).addTo(bogotaMap);
+
+      // Línea sólida terracota del tramo ya recorrido
+      walkedPolyline = L.polyline([routeCoords[0]], {
+        color: '#E05A3A',
+        weight: 6,
+        opacity: 0.95
+      }).addTo(bogotaMap);
+
+      // Marcadores de Inicio (A) y Destino (B)
+      const startIcon = L.divIcon({
+        className: '',
+        html: `<div style="background:#1F6E43;color:#F6F2EA;border:2px solid #181815;padding:2px 6px;font-size:10px;font-weight:bold;white-space:nowrap;box-shadow:2px 2px 0 #181815;">A • INICIO</div>`,
+        iconSize: [72, 22],
+        iconAnchor: [36, 26]
+      });
+      const endIcon = L.divIcon({
+        className: '',
+        html: `<div style="background:#F2B705;color:#181815;border:2px solid #181815;padding:2px 6px;font-size:10px;font-weight:bold;white-space:nowrap;box-shadow:2px 2px 0 #181815;">B • META</div>`,
+        iconSize: [68, 22],
+        iconAnchor: [34, 26]
+      });
+
+      startMarker = L.marker(routeCoords[0], { icon: startIcon }).addTo(bogotaMap);
+      endMarker = L.marker(routeCoords[routeCoords.length - 1], { icon: endIcon }).addTo(bogotaMap);
+
+      // Marcador animado del grupo de perritos
+      const packIcon = L.divIcon({
+        className: 'dog-pack-pin',
+        html: `<div style="background:#E05A3A;color:#FCF9F2;border:2px solid #181815;border-radius:999px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:3px 3px 0 #181815;">🐾</div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 17]
+      });
+      packLeafletMarker = L.marker(routeCoords[0], { icon: packIcon, zIndexOffset: 1000 }).addTo(bogotaMap);
+
+      bogotaMap.fitBounds(plannedPolyline.getBounds(), { padding: [38, 38] });
+    }
+
+    function interpolatePath(points, targetCount) {
+      if (!points || points.length < 2) return points;
+      const result = [];
+      const totalSegments = points.length - 1;
+      for (let i = 0; i <= targetCount; i++) {
+        const t = (i / targetCount) * totalSegments;
+        const idx = Math.min(Math.floor(t), totalSegments - 1);
+        const frac = t - idx;
+        const lat = points[idx][0] + (points[idx + 1][0] - points[idx][0]) * frac;
+        const lng = points[idx][1] + (points[idx + 1][1] - points[idx][1]) * frac;
+        result.push([lat, lng]);
+      }
+      return result;
+    }
+
+    function stopWalkSimulation(resetProgress = false) {
+      if (simulationInterval) {
+        clearInterval(simulationInterval);
+        simulationInterval = null;
+      }
+      simulationRunning = false;
+      const btnLabel = document.getElementById('patrol-btn-label');
+      const btnIcon = document.getElementById('patrol-btn-icon');
+      const statusDot = document.getElementById('patrol-status-dot');
+
+      if (resetProgress) {
+        simStepIndex = 0;
+        simSeconds = 0;
+        document.getElementById('topo-timer').textContent = '00:00';
+        document.getElementById('route-progress-bar').style.width = '0%';
+        document.getElementById('route-progress-label').textContent = 'Progreso de caminata: 0%';
+        if (btnLabel) btnLabel.textContent = 'Iniciar Paseo';
+        if (btnIcon) btnIcon.className = 'fa-solid fa-play';
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-folderYellow';
+      } else {
+        if (btnLabel) btnLabel.textContent = 'Reanudar Paseo';
+        if (btnIcon) btnIcon.className = 'fa-solid fa-play';
+        if (statusDot) statusDot.className = 'w-2.5 h-2.5 rounded-full bg-folderYellow';
+      }
+    }
+
+    // Selector de botones de ruta en Bogotá
+    document.querySelectorAll('.route-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.route-preset-btn').forEach(b => {
+          b.classList.remove('bg-forest', 'text-paper');
+          b.classList.add('bg-paper', 'text-ink');
+        });
+        btn.classList.remove('bg-paper', 'text-ink');
+        btn.classList.add('bg-forest', 'text-paper');
+        loadBogotaRoute(btn.dataset.route);
+      });
+    });
+
+    // Botón Iniciar / Pausar Simulación de Paseo
+    const btnTogglePatrol = document.getElementById('btn-toggle-patrol');
+    if (btnTogglePatrol) {
+      btnTogglePatrol.addEventListener('click', () => {
+        if (simulationRunning) {
+          stopWalkSimulation(false);
+          return;
+        }
+
+        const routeData = bogotaWalkRoutes[currentRouteKey];
+        if (simStepIndex >= routeCoords.length - 1) {
+          simStepIndex = 0;
+          simSeconds = 0;
+          if (walkedPolyline) walkedPolyline.setLatLngs([routeCoords[0]]);
+        }
+
+        simulationRunning = true;
+        document.getElementById('patrol-btn-label').textContent = 'Pausar Paseo';
+        document.getElementById('patrol-btn-icon').className = 'fa-solid fa-pause';
+        document.getElementById('patrol-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-stampRed animate-ping';
+
+        simulationInterval = setInterval(() => {
+          simSeconds++;
+          const mins = String(Math.floor(simSeconds / 60)).padStart(2, '0');
+          const secs = String(simSeconds % 60).padStart(2, '0');
+          document.getElementById('topo-timer').textContent = `${mins}:${secs}`;
+
+          simStepIndex += 2;
+          if (simStepIndex >= routeCoords.length) {
+            simStepIndex = routeCoords.length - 1;
+          }
+
+          const currentPos = routeCoords[simStepIndex];
+          if (packLeafletMarker) packLeafletMarker.setLatLng(currentPos);
+          if (walkedPolyline) walkedPolyline.setLatLngs(routeCoords.slice(0, simStepIndex + 1));
+
+          const ratio = simStepIndex / (routeCoords.length - 1);
+          const pct = Math.round(ratio * 100);
+          const kmWalkedNum = routeData.totalKm * ratio;
+          const kmWalked = kmWalkedNum.toFixed(2);
+          const kcalBurned = Math.round(kmWalkedNum * 54);
+
+          document.getElementById('route-progress-bar').style.width = `${pct}%`;
+          document.getElementById('route-progress-label').textContent = `Progreso de caminata: ${pct}%`;
+          document.getElementById('route-km-live').textContent = `${kmWalked} / ${routeData.totalKm.toFixed(2)} km recorridos`;
+          document.getElementById('tele-dist').textContent = `${kmWalked} km`;
+          const teleCal = document.getElementById('tele-calories');
+          if (teleCal) teleCal.textContent = `${kcalBurned} kcal`;
+
+          const logIdx = Math.min(Math.floor(ratio * (routeData.logs.length - 1)), routeData.logs.length - 1);
+          document.getElementById('patrol-status-text').textContent = routeData.logs[logIdx].status;
+          document.getElementById('tele-bpm').textContent = routeData.logs[logIdx].bpm;
+          document.getElementById('field-log-note').textContent = routeData.logs[logIdx].note;
+
+          if (simStepIndex >= routeCoords.length - 1) {
+            clearInterval(simulationInterval);
+            simulationInterval = null;
+            simulationRunning = false;
+            const finalLog = routeData.logs[routeData.logs.length - 1];
+            document.getElementById('patrol-status-text').textContent = finalLog.status;
+            document.getElementById('tele-bpm').textContent = finalLog.bpm;
+            document.getElementById('field-log-note').textContent = finalLog.note;
+            document.getElementById('patrol-btn-label').textContent = 'Repetir Paseo';
+            document.getElementById('patrol-btn-icon').className = 'fa-solid fa-rotate-right';
+            document.getElementById('patrol-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-forest';
+          }
+        }, 320);
+      });
+    }
+
+    initBogotaRealMap();
+
+    // Disparar Cámara 35mm con Revelado Químico
+    const fieldSnapshots = [
+      {
+        img: 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=85',
+        hand: '¡Sonrisa gigante en el prado!',
+        meta: 'FOTO #01 • Capturada jugando en el claro soleado del parque.'
+      },
+      {
+        img: 'https://images.unsplash.com/photo-1534361960057-19889db9621e?auto=format&fit=crop&w=600&q=85',
+        hand: '¡Pura diversión en el césped!',
+        meta: 'FOTO #02 • Carrera feliz y juego de pelota supervisado.'
+      },
+      {
+        img: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=85',
+        hand: 'Descanso fresco en el sendero',
+        meta: 'FOTO #03 • Hidratación y caricias bajo la sombra de los árboles.'
+      },
+      {
+        img: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=85',
+        hand: '¡Listos para volver a casa!',
+        meta: 'FOTO #04 • Energía equilibrada y colita moviéndose sin parar.'
+      }
+    ];
+
+    let snapIndex = 0;
+    let framesLeft = 12;
+
+    const btnSnapCamera = document.getElementById('btn-snap-camera');
+    if (btnSnapCamera) {
+      btnSnapCamera.addEventListener('click', () => {
+        const snap = fieldSnapshots[snapIndex % fieldSnapshots.length];
+        snapIndex++;
+        framesLeft = framesLeft > 1 ? framesLeft - 1 : 12;
+
+        const imgEl = document.getElementById('developed-photo-img');
+        imgEl.classList.remove('develop-photo');
+        void imgEl.offsetWidth; // Reiniciar animación CSS
+        imgEl.src = snap.img;
+        imgEl.classList.add('develop-photo');
+
+        document.getElementById('developed-photo-hand').textContent = snap.hand;
+        document.getElementById('developed-photo-meta').textContent = snap.meta;
+        document.getElementById('snap-counter-badge').textContent = `FOTO #0${snapIndex}`;
+        document.getElementById('film-frames-left').textContent = `${framesLeft} FOTOS`;
+      });
+    }
+
+    // 6. CALCULADORA TICKET PERFORADO EN VIVO
+    let selectedMode = { label: 'Salida Individual (60m)', price: 35000 };
+    let selectedSize = { label: 'Mediano (10-25kg)', extra: 3000 };
+
+    function recalculateTicket() {
+      let extrasTotal = 0;
+      const extrasContainer = document.getElementById('ticket-extras-list');
+      extrasContainer.innerHTML = '';
+
+      document.querySelectorAll('.calc-extra-chk:checked').forEach(chk => {
+        const cost = parseInt(chk.dataset.cost, 10);
+        extrasTotal += cost;
+        const row = document.createElement('div');
+        row.className = 'flex justify-between';
+        row.innerHTML = `<span>+ ${chk.dataset.name}</span><span>$${cost.toLocaleString('es-CO')}</span>`;
+        extrasContainer.appendChild(row);
+      });
+
+      const grandTotal = selectedMode.price + selectedSize.extra + extrasTotal;
+
+      document.getElementById('ticket-mode-name').textContent = selectedMode.label;
+      document.getElementById('ticket-mode-price').textContent = '$' + selectedMode.price.toLocaleString('es-CO');
+      document.getElementById('ticket-size-name').textContent = 'Tamaño: ' + selectedSize.label;
+      document.getElementById('ticket-size-price').textContent = '$' + selectedSize.extra.toLocaleString('es-CO');
+      document.getElementById('ticket-total-amount').textContent = '$' + grandTotal.toLocaleString('es-CO');
+    }
+
+    document.querySelectorAll('.calc-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.calc-mode-btn').forEach(b => {
+          b.classList.remove('bg-forest', 'text-paper');
+          b.classList.add('bg-paper', 'text-ink');
+        });
+        btn.classList.remove('bg-paper', 'text-ink');
+        btn.classList.add('bg-forest', 'text-paper');
+        selectedMode = { label: btn.dataset.label, price: parseInt(btn.dataset.price, 10) };
+        recalculateTicket();
+      });
+    });
+
+    document.querySelectorAll('.calc-size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.calc-size-btn').forEach(b => {
+          b.classList.remove('bg-folderYellow');
+          b.classList.add('bg-paper');
+        });
+        btn.classList.remove('bg-paper');
+        btn.classList.add('bg-folderYellow');
+        selectedSize = { label: btn.dataset.size, extra: parseInt(btn.dataset.extra, 10) };
+        recalculateTicket();
+      });
+    });
+
+    document.querySelectorAll('.calc-extra-chk').forEach(chk => {
+      chk.addEventListener('change', recalculateTicket);
+    });
+
+    function transferTicketToBooking() {
+      const totalStr = document.getElementById('ticket-total-amount').textContent;
+      document.getElementById('input-plan').value = `${selectedMode.label} • ${totalStr}`;
+      document.getElementById('input-breed').value = selectedSize.label;
+    }
+
+    // 7. EMISIÓN DE CREDENCIAL OFICIAL Y SELLO DE TINTA ROJA
+    function initMembershipForm() {
+      const inputDate = document.getElementById('input-date');
+      const membershipForm = document.getElementById('club-membership-form');
+      if (inputDate) {
+        const todayISO = new Date().toISOString().split('T')[0];
+        inputDate.min = todayISO;
+        inputDate.value = todayISO;
+      }
+
+      if (membershipForm) {
+        membershipForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const human = document.getElementById('input-human').value.trim();
+          const dog = document.getElementById('input-dog').value.trim();
+          const plan = document.getElementById('input-plan').value.trim();
+          const date = document.getElementById('input-date').value;
+          const slot = document.getElementById('input-slot').value;
+
+          const randomFolio = 'SP-2026-' + Math.floor(100 + Math.random() * 899);
+          document.getElementById('card-folio-number').textContent = randomFolio;
+          document.getElementById('card-dog-name').textContent = dog;
+          document.getElementById('card-human-name').textContent = human;
+          document.getElementById('card-schedule-info').textContent = `${plan} | ${date} (${slot.split('—')[0].trim()})`;
+
+          // Reiniciar sello
+          const stampEl = document.getElementById('official-red-stamp');
+          if (stampEl) {
+            stampEl.classList.add('hidden');
+            stampEl.classList.remove('stamp-impact');
+          }
+
+          document.getElementById('membership-card-modal').classList.remove('hidden');
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMembershipForm);
+    } else {
+      initMembershipForm();
+    }
+
+    function triggerInkStamp() {
+      const stampEl = document.getElementById('official-red-stamp');
+      if (!stampEl) return;
+      stampEl.classList.remove('hidden', 'stamp-impact');
+      void stampEl.offsetWidth;
+      stampEl.classList.add('stamp-impact');
+    }
+
+    function closeMembershipModal() {
+      const modal = document.getElementById('membership-card-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
