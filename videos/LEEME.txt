@@ -1,11 +1,11 @@
 VIDEOS PROPIOS (opcional)
 
-La pagina ya trae videos de muestra (Wikimedia Commons). Para usar TUS videos de paseos:
+La pagina ya trae 6 videos de muestra (Pexels y Mixkit, licencias libres). Para usar TUS videos de paseos:
 
 1. Guarda aqui tus videos en formato MP4 (H.264), cortos y livianos (idealmente < 5 MB cada uno):
       videos/paseo-1.mp4
       videos/paseo-2.mp4
-      videos/paseo-3.mp4
+      ... hasta videos/paseo-6.mp4
 
 2. Abre index.html y busca la linea comentada de cada video:
       <!-- <source src="videos/paseo-1.mp4" type="video/mp4"> -->
